@@ -1,10 +1,10 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 
 import { StaffPage } from '@/features/staff'
 
 export const metadata: Metadata = {
-  title: 'Staff',
-  description: 'Team members, roles and frontend permission summaries.',
+  title: 'Staff & Employees',
+  description: 'Employee records, roles, employment details and permission summaries.',
 }
 
 export default function Page() {

@@ -6,6 +6,8 @@ export type StaffRole =
   | 'inventory-staff'
 
 export type StaffStatus = 'active' | 'inactive'
+export type EmploymentType = 'full-time' | 'part-time' | 'contract' | 'daily-wage'
+export type SalaryType = 'monthly' | 'daily'
 
 export interface StaffMember {
   id: string
@@ -15,9 +17,29 @@ export interface StaffMember {
   role: StaffRole
   status: StaffStatus
   joinedAt: string
+  // HR / employment fields (optional for backward compatibility with older records)
+  designation?: string
+  department?: string
+  employmentType?: EmploymentType
+  salaryType?: SalaryType
+  salaryAmount?: number
+  workLocation?: string
+  emergencyContact?: string
 }
 
-export type StaffInput = Omit<StaffMember, 'id' | 'joinedAt'>
+export type StaffInput = Omit<StaffMember, 'id' | 'joinedAt'> & { joinedAt?: string }
+
+export const EMPLOYMENT_TYPE_LABELS: Record<EmploymentType, string> = {
+  'full-time': 'Full-time',
+  'part-time': 'Part-time',
+  contract: 'Contract',
+  'daily-wage': 'Daily wage',
+}
+
+export const SALARY_TYPE_LABELS: Record<SalaryType, string> = {
+  monthly: 'Monthly salary',
+  daily: 'Daily wage',
+}
 
 export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
   'business-owner': 'Business Owner',

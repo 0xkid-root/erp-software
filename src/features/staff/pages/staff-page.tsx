@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useMemo, useState } from 'react'
 import {
@@ -127,7 +127,7 @@ export function StaffPage() {
 
   function rowActions(member: StaffMember) {
     const actions: ActionMenuItem[] = [
-      { id: 'edit', label: 'Edit staff member', icon: PencilIcon, onSelect: () => openEdit(member) },
+      { id: 'edit', label: 'Edit employee', icon: PencilIcon, onSelect: () => openEdit(member) },
       {
         id: 'toggle',
         label: member.status === 'active' ? 'Deactivate' : 'Activate',
@@ -136,7 +136,7 @@ export function StaffPage() {
       },
       {
         id: 'delete',
-        label: 'Delete staff member',
+        label: 'Delete employee',
         icon: Trash2Icon,
         variant: 'destructive',
         separatorBefore: true,
@@ -164,6 +164,17 @@ export function StaffPage() {
       label: 'Mobile',
       header: 'Mobile',
       cell: (member) => <span className="whitespace-nowrap tabular-nums">{member.mobile}</span>,
+    },
+    {
+      id: 'dept',
+      label: 'Department',
+      header: 'Department / Designation',
+      cell: (member) => (
+        <div className="flex flex-col">
+          <span className="text-foreground">{member.department || '-'}</span>
+          <span className="text-xs text-muted-foreground">{member.designation || '-'}</span>
+        </div>
+      ),
     },
     {
       id: 'role',
@@ -221,12 +232,12 @@ export function StaffPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Staff"
-        description="Team members, roles and frontend permission summaries. Real authorization will be enforced by the backend later."
+        title="Staff & Employees"
+        description="Employee records, roles, employment details and permission summaries. Real authorization will be enforced by the backend later."
         actions={
           <Button type="button" onClick={openCreate}>
             <PlusIcon aria-hidden="true" />
-            Add staff member
+            Add employee
           </Button>
         }
       />
@@ -245,7 +256,7 @@ export function StaffPage() {
           searchValue={list.query}
           onSearchChange={list.setQuery}
           searchLabel="Search staff"
-          searchPlaceholder="Search name, mobile or email…"
+          searchPlaceholder="Search name, mobile, email or roleâ€¦"
           showReset={list.hasActiveFilters}
           onReset={list.resetFilters}
           filters={
@@ -310,13 +321,13 @@ export function StaffPage() {
         onOpenChange={(open) => {
           if (!open) setDeleteTarget(null)
         }}
-        title="Delete staff member?"
+        title="Delete employee?"
         description={
           deleteTarget
             ? `${deleteTarget.name} will be removed from the mock staff list. The only active business owner cannot be deleted.`
             : undefined
         }
-        confirmLabel="Delete staff member"
+        confirmLabel="Delete employee"
         variant="destructive"
         isConfirming={isDeleting}
         onConfirm={confirmDelete}

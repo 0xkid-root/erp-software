@@ -18,6 +18,9 @@ function validateInput(input: StaffInput) {
   if (!(input.role in STAFF_ROLE_LABELS)) {
     throw new Error('Select a valid staff role.')
   }
+  if (input.salaryAmount !== undefined && input.salaryAmount !== null && Number(input.salaryAmount) < 0) {
+    throw new Error('Salary amount cannot be negative.')
+  }
 }
 
 function countActiveOwners(members: readonly StaffMember[]): number {
@@ -36,8 +39,13 @@ export const staffService = {
       name: input.name.trim(),
       mobile: input.mobile.trim(),
       email: input.email.trim().toLowerCase(),
+      designation: input.designation?.trim() || undefined,
+      department: input.department?.trim() || undefined,
+      workLocation: input.workLocation?.trim() || undefined,
+      emergencyContact: input.emergencyContact?.trim() || undefined,
+      salaryAmount: input.salaryAmount ? Number(input.salaryAmount) : undefined,
       id: createMockId('stf'),
-      joinedAt: todayISO(),
+      joinedAt: input.joinedAt || todayISO(),
     }
 
     mockDb.mutate((draft) => {
@@ -61,6 +69,11 @@ export const staffService = {
         name: input.name.trim(),
         mobile: input.mobile.trim(),
         email: input.email.trim().toLowerCase(),
+        designation: input.designation?.trim() || undefined,
+        department: input.department?.trim() || undefined,
+        workLocation: input.workLocation?.trim() || undefined,
+        emergencyContact: input.emergencyContact?.trim() || undefined,
+        salaryAmount: input.salaryAmount ? Number(input.salaryAmount) : undefined,
       }
       validateInput(normalized)
       if (

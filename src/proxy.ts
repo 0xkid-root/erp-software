@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from 'next/server'
+﻿import { NextResponse, type NextRequest } from 'next/server'
 
 import { appConfig } from '@/config/app-config'
 import { SESSION_COOKIE_NAME } from '@/services/auth/constants'
@@ -22,6 +22,7 @@ const PROTECTED_PREFIXES = [
   '/payments',
   '/reports',
   '/staff',
+  '/hr',
   '/settings',
 ]
 const AUTH_ROUTES: string[] = [
@@ -80,6 +81,7 @@ export const config = {
     '/payments/:path*',
     '/reports/:path*',
     '/staff/:path*',
+    '/hr/:path*',
     '/settings/:path*',
     '/login',
     '/forgot-password',

@@ -16,6 +16,13 @@ import type { Quotation } from '@/features/quotations/types/quotation.types'
 import type { SalesOrder } from '@/features/sales-orders/types/sales-order.types'
 import type { BusinessSettings } from '@/features/settings/types/settings.types'
 import type { StaffMember } from '@/features/staff/types/staff.types'
+import type {
+  AttendanceRecord,
+  BusinessExpense,
+  LeaveRequest,
+  PayrollRecord,
+  SalaryPayment,
+} from '@/features/staff/types/hr.types'
 import type { Supplier } from '@/features/suppliers/types/supplier.types'
 import type {
   StockTransfer,
@@ -27,6 +34,13 @@ import { mockBathroomSets } from './data/bathroom-sets'
 import { mockCategories } from './data/categories'
 import { mockCustomers } from './data/customers'
 import { mockDeliveries } from './data/deliveries'
+import {
+  mockAttendance,
+  mockExpenses,
+  mockLeaveRequests,
+  mockPayrollRecords,
+  mockSalaryPayments,
+} from './data/hr'
 import {
   mockInventoryLots,
   mockStockAdjustments,
@@ -56,6 +70,8 @@ export interface MockSequences {
   transfer: number
   adjustment: number
   bathroomSet: number
+  payroll: number
+  expense: number
 }
 
 /**
@@ -83,6 +99,11 @@ export interface MockDatabase {
   payments: Payment[]
   projects: Project[]
   staff: StaffMember[]
+  attendance: AttendanceRecord[]
+  leaveRequests: LeaveRequest[]
+  payrollRecords: PayrollRecord[]
+  salaryPayments: SalaryPayment[]
+  expenses: BusinessExpense[]
   bathroomSets: BathroomSet[]
   settings: BusinessSettings
   sequences: MockSequences
@@ -107,6 +128,11 @@ function createInitialDatabase(): MockDatabase {
     payments: [...mockPayments],
     projects: [...mockProjects],
     staff: [...mockStaff],
+    attendance: [...mockAttendance],
+    leaveRequests: [...mockLeaveRequests],
+    payrollRecords: [...mockPayrollRecords],
+    salaryPayments: [...mockSalaryPayments],
+    expenses: [...mockExpenses],
     bathroomSets: [...mockBathroomSets],
     settings: structuredClone(mockBusinessSettings),
     sequences: {
@@ -120,6 +146,8 @@ function createInitialDatabase(): MockDatabase {
       transfer: 16,
       adjustment: 4,
       bathroomSet: 4,
+      payroll: 3,
+      expense: 6,
     },
   }
 }

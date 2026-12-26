@@ -41,6 +41,13 @@ export { mockQuotations } from './quotations'
 export { mockSalesOrders } from './sales-orders'
 export { mockBusinessSettings } from './settings'
 export { mockStaff } from './staff'
+export {
+  mockAttendance,
+  mockExpenses,
+  mockLeaveRequests,
+  mockPayrollRecords,
+  mockSalaryPayments,
+} from './hr'
 export { mockSuppliers } from './suppliers'
 export { mockStockTransfers, mockWarehouses } from './warehouses'
 export {
