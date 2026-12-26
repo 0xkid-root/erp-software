@@ -1,0 +1,53 @@
+export const ROLES = {
+  superAdmin: 'super_admin',
+  merchantOwner: 'merchant_owner',
+  merchantManager: 'merchant_manager',
+  merchantStaff: 'merchant_staff',
+  dealer: 'dealer',
+} as const
+
+export type Role = (typeof ROLES)[keyof typeof ROLES]
+
+export const PERMISSIONS = {
+  dashboardView: 'dashboard:view',
+  productsView: 'products:view',
+  productsManage: 'products:manage',
+  categoriesView: 'categories:view',
+  categoriesManage: 'categories:manage',
+  customersView: 'customers:view',
+  customersManage: 'customers:manage',
+  suppliersView: 'suppliers:view',
+  suppliersManage: 'suppliers:manage',
+  quotationsView: 'quotations:view',
+  quotationsManage: 'quotations:manage',
+  salesOrdersView: 'sales-orders:view',
+  salesOrdersManage: 'sales-orders:manage',
+  invoicesView: 'invoices:view',
+  invoicesManage: 'invoices:manage',
+  billingView: 'billing:view',
+  billingManage: 'billing:manage',
+  purchasesView: 'purchases:view',
+  purchasesManage: 'purchases:manage',
+  purchaseOrdersView: 'purchase-orders:view',
+  purchaseOrdersManage: 'purchase-orders:manage',
+  inventoryView: 'inventory:view',
+  inventoryManage: 'inventory:manage',
+  stockTransfersView: 'stock-transfers:view',
+  stockTransfersManage: 'stock-transfers:manage',
+  warehousesView: 'warehouses:view',
+  warehousesManage: 'warehouses:manage',
+  paymentsView: 'payments:view',
+  paymentsManage: 'payments:manage',
+  deliveriesView: 'deliveries:view',
+  deliveriesManage: 'deliveries:manage',
+  projectsView: 'projects:view',
+  projectsManage: 'projects:manage',
+  contractorsView: 'contractors:view',
+  contractorsManage: 'contractors:manage',
+  reportsView: 'reports:view',
+  staffView: 'staff:view',
+  staffManage: 'staff:manage',
+  settingsManage: 'settings:manage',
+} as const
+
+export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]

@@ -1,0 +1,58 @@
+import type { StaffMember } from '@/features/staff/types/staff.types'
+
+export const mockStaff: StaffMember[] = [
+  {
+    id: 'stf_001',
+    name: 'Rakesh Agarwal',
+    mobile: '+91 98290 10101',
+    email: 'rakesh@shreeganeshtiles.example',
+    role: 'business-owner',
+    status: 'active',
+    joinedAt: '2023-04-01',
+  },
+  {
+    id: 'stf_002',
+    name: 'Sunita Sharma',
+    mobile: '+91 98290 44553',
+    email: 'sunita@shreeganeshtiles.example',
+    role: 'manager',
+    status: 'active',
+    joinedAt: '2024-06-15',
+  },
+  {
+    id: 'stf_003',
+    name: 'Ankit Jain',
+    mobile: '+91 98290 30303',
+    email: 'ankit@shreeganeshtiles.example',
+    role: 'accountant',
+    status: 'active',
+    joinedAt: '2024-09-01',
+  },
+  {
+    id: 'stf_004',
+    name: 'Pooja Choudhary',
+    mobile: '+91 98290 40404',
+    email: 'pooja@shreeganeshtiles.example',
+    role: 'sales-staff',
+    status: 'active',
+    joinedAt: '2025-01-10',
+  },
+  {
+    id: 'stf_005',
+    name: 'Mahesh Yadav',
+    mobile: '+91 98290 44551',
+    email: 'mahesh@shreeganeshtiles.example',
+    role: 'inventory-staff',
+    status: 'active',
+    joinedAt: '2023-08-20',
+  },
+  {
+    id: 'stf_006',
+    name: 'Vikram Singh',
+    mobile: '+91 98290 50505',
+    email: 'vikram@shreeganeshtiles.example',
+    role: 'sales-staff',
+    status: 'inactive',
+    joinedAt: '2024-03-05',
+  },
+]
