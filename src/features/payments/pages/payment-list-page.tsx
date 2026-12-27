@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useMemo } from 'react'
 import Link from 'next/link'
@@ -10,7 +10,7 @@ import {
   WalletIcon,
 } from 'lucide-react'
 
-import { ListToolbar, StatCard, StatusBadge } from '@/common/components/data'
+import { ExportCsvButton, ListToolbar, StatCard, StatusBadge } from '@/common/components/data'
 import { PageContainer, PageHeader } from '@/common/components/layouts'
 import {
   DataTable,
@@ -206,7 +206,7 @@ export function PaymentListPage({ mode = 'all' }: PaymentListPageProps) {
       headerClassName: 'text-right',
       cell: (row) => (
         <span className={row.direction === 'received' ? 'text-success' : 'text-destructive'}>
-          {row.direction === 'received' ? '+' : '−'}
+          {row.direction === 'received' ? '+' : 'âˆ’'}
           {formatCurrency(row.amount)}
         </span>
       ),
@@ -217,7 +217,7 @@ export function PaymentListPage({ mode = 'all' }: PaymentListPageProps) {
       header: 'Notes',
       cell: (row) => (
         <span className="block max-w-48 truncate text-xs text-muted-foreground">
-          {row.notes || '—'}
+          {row.notes || 'â€”'}
         </span>
       ),
     },
@@ -248,13 +248,16 @@ export function PaymentListPage({ mode = 'all' }: PaymentListPageProps) {
         title={copy.title}
         description={copy.description}
         actions={
-          <Link
-            href={`/payments/new?direction=${copy.newDirection}`}
-            className={cn(buttonVariants())}
-          >
-            <PlusIcon aria-hidden="true" />
-            {copy.newDirection === 'received' ? 'Record receipt' : 'Record payment'}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <ExportCsvButton filename={`payments-${mode}.csv`} headers={['Payment #','Date','Direction','Party','Party Type','Reference Type','Reference #','Method','Account','Transaction Ref','Amount','Notes']} rows={list.filteredItems.map((r)=>[r.paymentNumber,r.date,r.direction,r.partyName,r.partyKindLabel,PAYMENT_REFERENCE_LABELS[r.referenceType],r.referenceNumber||'',PAYMENT_METHOD_LABELS[r.method],r.accountName,r.transactionReference||'',r.amount,r.notes||''])} />
+            <Link
+              href={`/payments/new?direction=${copy.newDirection}`}
+              className={cn(buttonVariants())}
+            >
+              <PlusIcon aria-hidden="true" />
+              {copy.newDirection === 'received' ? 'Record receipt' : 'Record payment'}
+            </Link>
+          </div>
         }
       />
 
@@ -288,7 +291,7 @@ export function PaymentListPage({ mode = 'all' }: PaymentListPageProps) {
           searchValue={list.query}
           onSearchChange={list.setQuery}
           searchLabel="Search payments"
-          searchPlaceholder="Search payment number, party, reference or transaction ID…"
+          searchPlaceholder="Search payment number, party, reference or transaction IDâ€¦"
           showReset={list.hasActiveFilters}
           onReset={list.resetFilters}
           filters={

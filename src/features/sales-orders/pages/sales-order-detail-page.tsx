@@ -182,7 +182,7 @@ export function SalesOrderDetailPage({ salesOrderId }: SalesOrderDetailPageProps
         </Link>
         <PageHeader
           title={order.orderNumber}
-          description={`${customer?.businessName || customer?.name || 'Unknown customer'} · Ordered ${formatDate(order.orderDate)} · Expected ${formatDate(order.expectedDeliveryDate)}`}
+          description={`${customer?.businessName || customer?.name || 'Unknown customer'} Â· Ordered ${formatDate(order.orderDate)} Â· Expected ${formatDate(order.expectedDeliveryDate)}`}
           actions={
             <>
               {canEditOrder ? (
@@ -243,7 +243,7 @@ export function SalesOrderDetailPage({ salesOrderId }: SalesOrderDetailPageProps
       {actionError ? <InlineAlert tone="error">{actionError}</InlineAlert> : null}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Order total" value={formatCurrency(totals.grandTotal)} hint={`Taxable ${formatCurrency(totals.taxableAmount)} · GST ${formatCurrency(totals.totalTax)}`} tone="primary" />
+        <StatCard label="Order total" value={formatCurrency(totals.grandTotal)} hint={`Taxable ${formatCurrency(totals.taxableAmount)} Â· GST ${formatCurrency(totals.totalTax)}`} tone="primary" />
         <StatCard label="Advance received" value={formatCurrency(advanceReceived)} icon={<WalletIcon />} tone="success" />
         <StatCard label="Remaining amount" value={formatCurrency(balance)} tone={balance > 0 ? 'warning' : 'success'} />
         <StatCard
@@ -317,7 +317,7 @@ export function SalesOrderDetailPage({ salesOrderId }: SalesOrderDetailPageProps
                         <td className="px-3 py-2">
                           <p className="font-medium text-foreground">{computation.line.productName}</p>
                           <p className="text-xs text-muted-foreground">
-                            {computation.line.sku} · HSN {computation.line.hsnCode}
+                            {computation.line.sku} Â· HSN {computation.line.hsnCode}
                           </p>
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">
@@ -325,10 +325,10 @@ export function SalesOrderDetailPage({ salesOrderId }: SalesOrderDetailPageProps
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(computation.line.rate)}</td>
                         <td className="px-3 py-2 text-right tabular-nums">
-                          {computation.line.discountPercent > 0 ? `${formatNumber(computation.line.discountPercent)}%` : '—'}
+                          {computation.line.discountPercent > 0 ? `${formatNumber(computation.line.discountPercent)}%` : 'â€”'}
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">
-                          {formatNumber(computation.gstRate)}% · {formatCurrency(computation.totalTax)}
+                          {formatNumber(computation.gstRate)}% Â· {formatCurrency(computation.totalTax)}
                         </td>
                         <td className="px-3 py-2 text-right font-medium tabular-nums whitespace-nowrap">
                           {formatCurrency(computation.lineTotal)}
@@ -343,10 +343,10 @@ export function SalesOrderDetailPage({ salesOrderId }: SalesOrderDetailPageProps
             <dl className="ml-auto flex w-full max-w-sm flex-col gap-1.5 text-sm">
               <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Subtotal</dt><dd className="tabular-nums">{formatCurrency(totals.subtotal)}</dd></div>
               {totals.itemDiscountTotal > 0 ? (
-                <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Item discounts</dt><dd className="tabular-nums">−{formatCurrency(totals.itemDiscountTotal)}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Item discounts</dt><dd className="tabular-nums">âˆ’{formatCurrency(totals.itemDiscountTotal)}</dd></div>
               ) : null}
               {totals.invoiceDiscountTotal > 0 ? (
-                <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Invoice discount</dt><dd className="tabular-nums">−{formatCurrency(totals.invoiceDiscountTotal)}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Invoice discount</dt><dd className="tabular-nums">âˆ’{formatCurrency(totals.invoiceDiscountTotal)}</dd></div>
               ) : null}
               <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Taxable value</dt><dd className="tabular-nums">{formatCurrency(totals.taxableAmount)}</dd></div>
               {totals.supplyType === 'intra-state' ? (
@@ -368,8 +368,8 @@ export function SalesOrderDetailPage({ salesOrderId }: SalesOrderDetailPageProps
             <FormSection title="Notes & terms">
               <DetailList
                 items={[
-                  { term: 'Notes', value: order.notes || '—' },
-                  { term: 'Terms', value: order.terms || '—' },
+                  { term: 'Notes', value: order.notes || 'â€”' },
+                  { term: 'Terms', value: order.terms || 'â€”' },
                 ]}
               />
             </FormSection>
@@ -436,7 +436,7 @@ export function SalesOrderDetailPage({ salesOrderId }: SalesOrderDetailPageProps
                   { term: 'Name', value: customer.businessName || customer.name },
                   { term: 'Mobile', value: customer.mobile },
                   { term: 'GSTIN', value: customer.gstin || 'Unregistered' },
-                  { term: 'Delivery address', value: customer.shippingAddress || customer.billingAddress || '—' },
+                  { term: 'Delivery address', value: customer.shippingAddress || customer.billingAddress || 'â€”' },
                 ]}
               />
               <Link

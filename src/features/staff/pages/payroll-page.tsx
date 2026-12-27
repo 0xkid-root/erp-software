@@ -1,9 +1,9 @@
-﻿'use client'
+'use client'
 
 import { useMemo, useState } from 'react'
 import { CalculatorIcon, PlusIcon } from 'lucide-react'
 
-import { InlineAlert, ListToolbar, StatCard, StatusBadge } from '@/common/components/data'
+import { ExportCsvButton, InlineAlert, ListToolbar, StatCard, StatusBadge } from '@/common/components/data'
 import { PageContainer, PageHeader } from '@/common/components/layouts'
 import { DataTable, type DataTableColumn } from '@/common/components/tables'
 import { Button } from '@/common/components/ui/button'
@@ -32,7 +32,7 @@ export function PayrollPage() {
 
   const activeStaff = staff.filter((s) => s.status === 'active')
   const [form, setForm] = useState({
-    employeeId: '', period: '2026-12', workingDays: 26, paidDays: 26, unpaidDays: 0,
+    employeeId: '', period: '2026-12', workingDays: 26, paidDays: 0, unpaidDays: 0, missingDays: 26, hasAttendanceRecords: false,
     basicSalary: 0, allowances: 0, overtime: 0, bonus: 0, deductions: 0, advanceAdjustment: 0, notes: ''
   })
 
@@ -81,24 +81,30 @@ export function PayrollPage() {
       } else if (rec.status === 'absent') unpaidDays += 1
       else if (rec.status === 'weekly-off') { /* not counted */ }
     }
-    // if there are no attendance records at all for month, default to full working days (avoid surprising zero)
+    // Missing attendance must be visible; do not silently assume full attendance.
     const hasAny = monthAttendance.length > 0
-    const finalPaid = hasAny ? paidDays : workingDays
-    const finalUnpaid = hasAny ? unpaidDays : 0
+    const finalPaid = paidDays
+    const finalUnpaid = unpaidDays
+    const missingDays = Math.max(0, roundTo2(workingDays - paidDays - unpaidDays))
     const isDaily = emp?.salaryType === 'daily'
     const monthlyBase = Number(emp?.salaryAmount || 0)
     const basic = isDaily ? roundTo2(monthlyBase * finalPaid) : roundTo2(monthlyBase)
     const dailyRate = workingDays ? (isDaily ? monthlyBase : monthlyBase / workingDays) : 0
     const absenceDeduction = isDaily ? 0 : roundTo2(dailyRate * finalUnpaid)
     const advanceAdjustment = roundTo2(payments.filter((pay)=>pay.employeeId===employeeId && pay.isAdvance && pay.date.startsWith(p)).reduce((s,x)=>s+x.amount,0))
-    return { workingDays, paidDays: roundTo2(finalPaid), unpaidDays: roundTo2(finalUnpaid), basicSalary: basic, deductions: absenceDeduction, advanceAdjustment }
+    return { workingDays, paidDays: roundTo2(finalPaid), unpaidDays: roundTo2(finalUnpaid), missingDays, hasAttendanceRecords: hasAny, basicSalary: basic, deductions: absenceDeduction, advanceAdjustment }
   }
 
   function openGenerate() {
     const first = activeStaff[0]
     const calc = first ? computeForEmployee(first.id, period) : null
     setForm({
-      employeeId: first?.id || '', period, workingDays: calc?.workingDays || 26, paidDays: calc?.paidDays || 26, unpaidDays: calc?.unpaidDays || 0,
+      employeeId: first?.id || '', period,
+      workingDays: calc?.workingDays ?? 26,
+      paidDays: calc?.paidDays ?? 0,
+      unpaidDays: calc?.unpaidDays ?? 0,
+      missingDays: calc?.missingDays ?? (calc?.workingDays ?? 26),
+      hasAttendanceRecords: calc?.hasAttendanceRecords ?? false,
       basicSalary: calc?.basicSalary || 0, allowances: 0, overtime: 0, bonus: 0, deductions: calc?.deductions || 0, advanceAdjustment: calc?.advanceAdjustment || 0, notes: ''
     })
     setError(null); setOpen(true)
@@ -155,7 +161,7 @@ export function PayrollPage() {
 
   return (
     <PageContainer>
-      <PageHeader title="Payroll" description="Monthly payroll generation using attendance/leave inputs and configurable salary rules. No duplicate payroll per employee per period." actions={<Button onClick={openGenerate}><PlusIcon className="size-4" />Generate payroll</Button>} />
+      <PageHeader title="Payroll" description="Monthly payroll generation using attendance/leave inputs and configurable salary rules. No duplicate payroll per employee per period." actions={<div className="flex flex-wrap gap-2"><ExportCsvButton filename={`payroll-${period}.csv`} headers={['Payroll #','Period','Employee','Paid Days','Working Days','Gross','Deductions+Advance','Net Salary','Outstanding','Status']} rows={rows.map((r)=>[r.payrollNumber,r.period,r.employeeName,r.paidDays,r.workingDays,r.grossSalary,r.deductions+r.advanceAdjustment,r.netSalary,r.outstanding,PAYROLL_STATUS_LABELS[r.status]])} /><Button onClick={openGenerate}><PlusIcon className="size-4" />Generate payroll</Button></div>} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard label="Employees (period)" value={String(stats.employees)} tone="primary" />
         <StatCard label="Gross salary" value={formatCurrency(stats.gross)} tone="default" />
@@ -173,12 +179,21 @@ export function PayrollPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader><DialogTitle>Generate payroll</DialogTitle><DialogDescription>Review calculated values before saving. Formula: Net = Basic + Allowances + Overtime + Bonus - Deductions - Advance adjustments.</DialogDescription></DialogHeader>
+          {error ? <InlineAlert tone="error">{error}</InlineAlert> : null}
+          {(!form.hasAttendanceRecords || form.missingDays > 0) && (
+            <InlineAlert tone="warning">
+              {!form.hasAttendanceRecords
+                ? 'No attendance records found for this employee/period. Missing attendance is not assumed as fully paid.'
+                : `Missing attendance for ${form.missingDays} working day(s). Review attendance before final approval.`}
+            </InlineAlert>
+          )}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <label className="flex flex-col gap-1 text-sm sm:col-span-2 lg:col-span-1"><span>Employee</span><NativeSelect value={form.employeeId} onChange={(e)=>onEmployeeChange(e.target.value)}><option value="">Select employee</option>{activeStaff.map((s)=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></label>
             <label className="flex flex-col gap-1 text-sm"><span>Period</span><Input type="month" value={form.period} onChange={(e)=>onPeriodChange(e.target.value)} /></label>
             <label className="flex flex-col gap-1 text-sm"><span>Working days</span><Input type="number" value={form.workingDays} onChange={(e)=>setForm({...form, workingDays:Number(e.target.value)})} /></label>
             <label className="flex flex-col gap-1 text-sm"><span>Paid days</span><Input type="number" step="0.5" value={form.paidDays} onChange={(e)=>setForm({...form, paidDays:Number(e.target.value)})} /></label>
             <label className="flex flex-col gap-1 text-sm"><span>Unpaid days</span><Input type="number" step="0.5" value={form.unpaidDays} onChange={(e)=>setForm({...form, unpaidDays:Number(e.target.value)})} /></label>
+            <label className="flex flex-col gap-1 text-sm"><span>Missing attendance days</span><Input type="number" step="0.5" value={form.missingDays} readOnly /></label>
             <label className="flex flex-col gap-1 text-sm"><span>Basic salary (â‚¹)</span><Input type="number" value={form.basicSalary} onChange={(e)=>setForm({...form, basicSalary:Number(e.target.value)})} /></label>
             <label className="flex flex-col gap-1 text-sm"><span>Allowances (â‚¹)</span><Input type="number" value={form.allowances} onChange={(e)=>setForm({...form, allowances:Number(e.target.value)})} /></label>
             <label className="flex flex-col gap-1 text-sm"><span>Overtime (â‚¹)</span><Input type="number" value={form.overtime} onChange={(e)=>setForm({...form, overtime:Number(e.target.value)})} /></label>

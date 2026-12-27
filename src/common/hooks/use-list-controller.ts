@@ -152,6 +152,7 @@ export function useListController<T>({
     pageSize,
     setPageSize,
     pageItems,
+    filteredItems: sorted,
     totalItems,
   }
 }

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 
-import { ActionMenu, InlineAlert, ListToolbar, StatCard, StatusBadge, type ActionMenuItem } from '@/common/components/data'
+import { ActionMenu, ExportCsvButton, InlineAlert, ListToolbar, StatCard, StatusBadge, type ActionMenuItem } from '@/common/components/data'
 import { ConfirmationDialog } from '@/common/components/feedback'
 import { PageContainer, PageHeader } from '@/common/components/layouts'
 import { DataTable, type DataTableColumn } from '@/common/components/tables'
@@ -73,7 +73,7 @@ export function ExpensesPage() {
 
   return (
     <PageContainer>
-      <PageHeader title="Business Expenses" description="Operating expenses tracked separately from employee salary/payroll. No expense is included in payroll calculations." actions={<Button onClick={openCreate}><PlusIcon className="size-4" />Add expense</Button>} />
+      <PageHeader title="Business Expenses" description="Operating expenses tracked separately from employee salary/payroll. No expense is included in payroll calculations." actions={<div className="flex flex-wrap gap-2"><ExportCsvButton filename={`expenses-${month || 'all'}.csv`} headers={['Date','Category','Description','Vendor','Method','Amount','Receipt']} rows={rows.map((e)=>[e.date, EXPENSE_CATEGORY_LABELS[e.category], e.description, e.vendor, PAYMENT_METHOD_LABELS[e.paymentMethod], e.amount, e.receiptName||''])} /><Button onClick={openCreate}><PlusIcon className="size-4" />Add expense</Button></div>} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Monthly expenses" value={formatCurrency(stats.monthTotal)} tone="primary" hint={month} />
         <StatCard label="Filtered total" value={formatCurrency(stats.total)} tone="warning" />
@@ -93,10 +93,11 @@ export function ExpensesPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader><DialogTitle>{editing ? 'Edit expense' : 'Add expense'}</DialogTitle><DialogDescription>Business operating expense (separate from payroll).</DialogDescription></DialogHeader>
+          {error ? <InlineAlert tone="error">{error}</InlineAlert> : null}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1 text-sm"><span>Date</span><Input type="date" value={form.date} onChange={(e)=>setForm({...form,date:e.target.value})} /></label>
             <label className="flex flex-col gap-1 text-sm"><span>Category</span><NativeSelect value={form.category} onChange={(e)=>setForm({...form,category:e.target.value as ExpenseCategory})}>{Object.entries(EXPENSE_CATEGORY_LABELS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</NativeSelect></label>
-            <label className="flex flex-col gap-1 text-sm"><span>Amount (₹)</span><Input type="number" min={0} value={form.amount} onChange={(e)=>setForm({...form,amount:Number(e.target.value)})} /></label>
+            <label className="flex flex-col gap-1 text-sm"><span>Amount (â‚¹)</span><Input type="number" min={0} value={form.amount} onChange={(e)=>setForm({...form,amount:Number(e.target.value)})} /></label>
             <label className="flex flex-col gap-1 text-sm"><span>Payment method</span><NativeSelect value={form.paymentMethod} onChange={(e)=>setForm({...form,paymentMethod:e.target.value as SalaryPaymentMethod})}>{Object.entries(PAYMENT_METHOD_LABELS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</NativeSelect></label>
             <label className="flex flex-col gap-1 text-sm"><span>Vendor / payee</span><Input value={form.vendor} onChange={(e)=>setForm({...form,vendor:e.target.value})} /></label>
             <label className="flex flex-col gap-1 text-sm"><span>Receipt (filename/UI)</span><Input value={form.receiptName} onChange={(e)=>setForm({...form,receiptName:e.target.value})} placeholder="e.g. rent-dec.pdf" /></label>

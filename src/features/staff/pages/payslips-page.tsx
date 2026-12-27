@@ -1,12 +1,10 @@
-﻿'use client'
+'use client'
 
 import { useMemo, useState } from 'react'
-import { PrinterIcon } from 'lucide-react'
 
 import { StatCard, StatusBadge } from '@/common/components/data'
 import { PageContainer, PageHeader } from '@/common/components/layouts'
 import { PrintableSheet } from '@/common/components/data'
-import { Button } from '@/common/components/ui/button'
 import { NativeSelect } from '@/common/components/ui/native-select'
 import { formatCurrency, formatDate } from '@/common/utils'
 import { useMockDb } from '@/mocks/react'
@@ -32,7 +30,7 @@ export function PayslipsPage() {
 
   return (
     <PageContainer>
-      <PageHeader title="Payslips" description="Professional payslips generated from actual payroll records. Print or save as PDF from browser print." actions={<Button variant="outline" onClick={()=>window.print()}><PrinterIcon className="size-4" />Print / Save PDF</Button>} />
+      <PageHeader title="Payslips" description="Professional payslips generated from actual payroll records. Use Download PDF / Print for a printable A4 payslip." />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Payslips (filtered)" value={String(rows.length)} tone="primary" />
         <StatCard label="Employees" value={String(new Set(rows.map((r)=>r.employeeId)).size)} tone="default" />

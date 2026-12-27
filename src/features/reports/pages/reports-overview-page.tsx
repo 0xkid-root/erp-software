@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useMemo } from 'react'
 import Link from 'next/link'
@@ -11,7 +11,7 @@ import {
   WalletIcon,
 } from 'lucide-react'
 
-import { FormSection, InlineAlert, StatCard, StatusBadge } from '@/common/components/data'
+import { ExportCsvButton, FormSection, InlineAlert, PrintButton, StatCard, StatusBadge } from '@/common/components/data'
 import { PageContainer, PageHeader } from '@/common/components/layouts'
 import { formatCurrency, formatNumber, todayISO } from '@/common/utils'
 import { useMockDb } from '@/mocks/react'
@@ -80,6 +80,7 @@ export function ReportsOverviewPage() {
       <PageHeader
         title="Reports"
         description="Sales, purchase, GST, receivables, payables, inventory and product performance reports built from the mock ledger."
+        actions={<PrintButton label="Print / Save PDF" />}
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -91,6 +92,9 @@ export function ReportsOverviewPage() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <FormSection title="Sales report" description="Issued GST invoices with collection status." contentClassName="gap-2">
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <ExportCsvButton filename="sales-report.csv" headers={['Metric','Value']} rows={[['Issued invoices',sales.invoiceCount],['Taxable value',sales.taxable],['GST collected',sales.totalTax],['Total billed',sales.total],['Amount received',sales.collected],['Outstanding',sales.outstanding],['Overdue balance',sales.overdue]]} />
+          </div>
           <dl className="flex flex-col gap-2 text-sm">
             {[
               ['Issued invoices', formatNumber(sales.invoiceCount)],
@@ -120,6 +124,9 @@ export function ReportsOverviewPage() {
         </FormSection>
 
         <FormSection title="Purchase report" description="Confirmed supplier bills with payment status." contentClassName="gap-2">
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <ExportCsvButton filename="purchase-report.csv" headers={['Metric','Value']} rows={[['Confirmed bills',purchaseReport.purchaseCount],['Taxable value',purchaseReport.taxable],['Input GST',purchaseReport.totalTax],['Total purchases',purchaseReport.total],['Paid to suppliers',purchaseReport.paid],['Payable',purchaseReport.payable]]} />
+          </div>
           <dl className="flex flex-col gap-2 text-sm">
             {[
               ['Confirmed bills', formatNumber(purchaseReport.purchaseCount)],
@@ -150,7 +157,7 @@ export function ReportsOverviewPage() {
 
       <FormSection
         title="GST summary"
-        description="Output tax on issued invoices less input tax on confirmed purchases. Indicative only — not a filed GST return."
+        description="Output tax on issued invoices less input tax on confirmed purchases. Indicative only â€” not a filed GST return."
         contentClassName="gap-3"
       >
         <div className="overflow-hidden rounded-lg border border-border">
@@ -187,6 +194,9 @@ export function ReportsOverviewPage() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <FormSection title="Outstanding receivables" description="Customer balances on issued invoices." contentClassName="gap-3">
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <ExportCsvButton filename="outstanding-receivables.csv" headers={['Customer','Invoices','Outstanding','Overdue']} rows={receivables.rows.map((r)=>[r.customerName,r.invoiceCount,r.outstanding,r.overdue])} />
+          </div>
           {receivables.rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">No outstanding customer balances.</p>
           ) : (
@@ -211,7 +221,7 @@ export function ReportsOverviewPage() {
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums">{formatNumber(row.invoiceCount)}</td>
                         <td className="px-3 py-2 text-right font-medium tabular-nums">{formatCurrency(row.outstanding)}</td>
-                        <td className="px-3 py-2 text-right tabular-nums">{row.overdue > 0 ? formatCurrency(row.overdue) : '—'}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{row.overdue > 0 ? formatCurrency(row.overdue) : 'â€”'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -222,6 +232,9 @@ export function ReportsOverviewPage() {
         </FormSection>
 
         <FormSection title="Outstanding payables" description="Supplier payables including opening balances." contentClassName="gap-3">
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <ExportCsvButton filename="outstanding-payables.csv" headers={['Supplier','Bills','Opening Balance','Payable']} rows={payables.rows.map((r)=>[r.supplierName,r.purchaseCount,r.openingBalance,r.payable])} />
+          </div>
           {payables.rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">No outstanding supplier payables.</p>
           ) : (
@@ -298,7 +311,7 @@ export function ReportsOverviewPage() {
                         <Link href={`/products/${row.productId}`} className="font-medium text-primary outline-none hover:underline">
                           {row.name}
                         </Link>
-                        <p className="text-xs text-muted-foreground">{row.sku} · {row.brand}</p>
+                        <p className="text-xs text-muted-foreground">{row.sku} Â· {row.brand}</p>
                       </td>
                       <td className="px-3 py-2 text-right font-medium tabular-nums">{row.availableLabel}</td>
                       <td className="px-3 py-2 text-right tabular-nums">{row.reorderLabel}</td>
@@ -345,7 +358,7 @@ export function ReportsOverviewPage() {
                           <Link href={`/products/${row.productId}`} className="font-medium text-primary outline-none hover:underline">
                             {row.name}
                           </Link>
-                          <p className="text-xs text-muted-foreground">{row.brand} · {row.sku}</p>
+                          <p className="text-xs text-muted-foreground">{row.brand} Â· {row.sku}</p>
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">
                           {formatNumber(row.quantity)} {row.unitLabel}
@@ -394,21 +407,21 @@ export function ReportsOverviewPage() {
 
       <FormSection
         title="Profit summary & cost assumptions"
-        description="Indicative gross margin only — read the assumptions before using these numbers."
+        description="Indicative gross margin only â€” read the assumptions before using these numbers."
         contentClassName="gap-4"
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <StatCard label="Net sales (taxable)" value={formatCurrency(totalNetSales, { fractionDigits: 0 })} icon={<TrendingUpIcon />} tone="primary" />
-          <StatCard label="Estimated cost of goods" value={formatCurrency(totalEstimatedCost, { fractionDigits: 0 })} hint="Qty sold × current purchase price" icon={<BarChart3Icon />} tone="warning" />
+          <StatCard label="Estimated cost of goods" value={formatCurrency(totalEstimatedCost, { fractionDigits: 0 })} hint="Qty sold Ã— current purchase price" icon={<BarChart3Icon />} tone="warning" />
           <StatCard label="Gross margin" value={formatCurrency(totalGrossMargin, { fractionDigits: 0 })} icon={<TrendingUpIcon />} tone={totalGrossMargin >= 0 ? 'success' : 'danger'} />
           <StatCard label="Gross margin %" value={`${overallMarginPercent.toFixed(1)}%`} hint="On taxable net sales" icon={<AlertTriangleIcon />} tone="default" />
         </div>
         <InlineAlert tone="info">
           Assumptions: net sales exclude GST and are taken from issued invoice lines after item and
-          invoice discounts. Cost of goods = quantity sold × each product&apos;s current purchase
+          invoice discounts. Cost of goods = quantity sold Ã— each product&apos;s current purchase
           price per selling unit (not the historical purchase cost). Freight, labour, showroom
           overheads and commissions are excluded. Negative margin on a product may simply mean its
-          purchase price was updated after the sale — treat this as an indicative frontend summary,
+          purchase price was updated after the sale â€” treat this as an indicative frontend summary,
           not an accounting profit statement.
         </InlineAlert>
       </FormSection>

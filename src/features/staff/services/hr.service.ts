@@ -89,6 +89,14 @@ export const hrService = {
       if (!input.startDate || !input.endDate) throw new Error('Leave start and end dates are required.')
       if (input.endDate < input.startDate) throw new Error('Leave end date cannot be before start date.')
       if (!input.reason.trim()) throw new Error('Leave reason is required.')
+      const overlap = draft.leaveRequests.find((l) =>
+        l.employeeId === input.employeeId &&
+        l.status !== 'rejected' &&
+        !(input.endDate < l.startDate || input.startDate > l.endDate),
+      )
+      if (overlap) {
+        throw new Error(`Overlapping leave request exists (${overlap.startDate} to ${overlap.endDate}, ${overlap.status}).`)
+      }
       created = {
         id: createMockId('lv'),
         employeeId: input.employeeId,
@@ -103,6 +111,29 @@ export const hrService = {
     })
     if (!created) throw new Error('Unable to submit leave request.')
     return created
+  },
+
+  async updateLeave(id: string, input: Omit<LeaveRequest, 'id' | 'status' | 'requestedAt' | 'decidedAt' | 'decisionNote'>): Promise<LeaveRequest> {
+    let updated: LeaveRequest | undefined
+    mockDb.mutate((draft) => {
+      const index = draft.leaveRequests.findIndex((l) => l.id === id)
+      if (index === -1) throw new Error('Leave request not found.')
+      const current = draft.leaveRequests[index]
+      if (current.status !== 'pending') throw new Error('Only pending leave requests can be edited.')
+      if (!draft.staff.some((s) => s.id === input.employeeId)) throw new Error('Employee not found.')
+      if (!input.startDate || !input.endDate) throw new Error('Leave start and end dates are required.')
+      if (input.endDate < input.startDate) throw new Error('Leave end date cannot be before start date.')
+      if (!input.reason.trim()) throw new Error('Leave reason is required.')
+      const overlap = draft.leaveRequests.find((l) =>
+        l.id !== id && l.employeeId === input.employeeId && l.status !== 'rejected' &&
+        !(input.endDate < l.startDate || input.startDate > l.endDate),
+      )
+      if (overlap) throw new Error(`Overlapping leave request exists (${overlap.startDate} to ${overlap.endDate}, ${overlap.status}).`)
+      draft.leaveRequests[index] = { ...current, ...input, reason: input.reason.trim() }
+      updated = draft.leaveRequests[index]
+    })
+    if (!updated) throw new Error('Unable to update leave request.')
+    return updated
   },
 
   async decideLeave(id: string, status: LeaveStatus, decisionNote = ''): Promise<LeaveRequest> {

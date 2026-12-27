@@ -1,9 +1,9 @@
-'use client'
+﻿'use client'
 
 import { useMemo, useState } from 'react'
 import { CalendarCheck2Icon, Clock3Icon, UserCheckIcon, UserXIcon, UsersIcon } from 'lucide-react'
 
-import { InlineAlert, ListToolbar, StatCard, StatusBadge } from '@/common/components/data'
+import { ExportCsvButton, InlineAlert, ListToolbar, StatCard, StatusBadge } from '@/common/components/data'
 import { PageContainer, PageHeader } from '@/common/components/layouts'
 import { DataTable, type DataTableColumn } from '@/common/components/tables'
 import { Button } from '@/common/components/ui/button'
@@ -16,8 +16,9 @@ import { ATTENDANCE_STATUS_LABELS, type AttendanceStatus } from '../types/hr.typ
 import { hrService } from '../services/hr.service'
 
 export function AttendancePage() {
-  const staff = useMockDb((s) => s.staff.filter((m) => m.status === 'active'))
+  const allStaff = useMockDb((s) => s.staff)
   const attendance = useMockDb((s) => s.attendance)
+  const staff = useMemo(() => allStaff.filter((m) => m.status === 'active'), [allStaff])
   const [date, setDate] = useState(todayISO())
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
@@ -92,7 +93,8 @@ export function AttendancePage() {
 
   return (
     <PageContainer>
-      <PageHeader title="Attendance" description="Daily attendance, check-in/out and monthly summary. Attendance is recorded manually by authorized staff." />
+      <PageHeader title="Attendance" description="Daily attendance, check-in/out and monthly summary. Attendance is recorded manually by authorized staff."
+        actions={<ExportCsvButton filename={`attendance-${month}.csv`} headers={['Date','Employee','Status','Check In','Check Out','Notes']} rows={monthRows.sort((a,b)=>b.date.localeCompare(a.date)||a.employeeId.localeCompare(b.employeeId)).map((r)=>{ const emp=allStaff.find((s)=>s.id===r.employeeId); return [r.date, emp?.name||r.employeeId, ATTENDANCE_STATUS_LABELS[r.status], r.checkIn||'', r.checkOut||'', r.notes||''] })} />} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard label="Present" value={String(stats.present)} icon={<UserCheckIcon />} tone="success" />
         <StatCard label="Absent" value={String(stats.absent)} icon={<UserXIcon />} tone="danger" />

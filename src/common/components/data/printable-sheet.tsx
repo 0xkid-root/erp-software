@@ -1,7 +1,7 @@
-'use client'
+﻿'use client'
 
 import type { ReactNode } from 'react'
-import { PrinterIcon } from 'lucide-react'
+import { DownloadIcon, PrinterIcon } from 'lucide-react'
 
 import { Button } from '@/common/components/ui/button'
 import { cn } from '@/common/utils/cn'
@@ -15,7 +15,7 @@ export interface PrintableSheetProps {
 
 /**
  * A4-proportioned document preview shell for quotations, invoices and delivery
- * challans. "Print preview" opens the browser print dialog for the sheet.
+ * challans. "Download PDF" uses the browser print dialog (Save as PDF).
  */
 export function PrintableSheet({ title, actions, children, className }: PrintableSheetProps) {
   return (
@@ -25,8 +25,12 @@ export function PrintableSheet({ title, actions, children, className }: Printabl
         <div className="flex flex-wrap items-center gap-2">
           {actions}
           <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
+            <DownloadIcon aria-hidden="true" />
+            Download PDF
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
             <PrinterIcon aria-hidden="true" />
-            Print preview
+            Print
           </Button>
         </div>
       </div>

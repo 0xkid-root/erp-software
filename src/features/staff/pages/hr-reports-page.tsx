@@ -1,9 +1,9 @@
-﻿'use client'
+'use client'
 
 import { useMemo, useState } from 'react'
 import { PrinterIcon } from 'lucide-react'
 
-import { ListToolbar, StatCard } from '@/common/components/data'
+import { ExportCsvButton, ListToolbar, StatCard } from '@/common/components/data'
 import { PageContainer, PageHeader } from '@/common/components/layouts'
 import { Button } from '@/common/components/ui/button'
 import { Input } from '@/common/components/ui/input'
@@ -47,7 +47,13 @@ export function HrReportsPage() {
 
   return (
     <PageContainer>
-      <PageHeader title="HR Reports" description="Attendance, leave, payroll, salary payments and expense reports derived from shared HR records." actions={<Button variant="outline" onClick={()=>window.print()}><PrinterIcon className="size-4" />Print / Export</Button>} />
+      <PageHeader title="HR Reports" description="Attendance, leave, payroll, salary payments and expense reports derived from shared HR records." actions={<div className="flex flex-wrap gap-2"><ExportCsvButton filename={`hr-report-${period}.csv`} headers={['Section','Employee','Date/Period','Type/Status','Amount','Notes']} rows={[
+            ...monthAttendance.map((a)=>['Attendance', emp(a.employeeId), a.date, a.status, '', a.notes||'']),
+            ...monthLeaves.map((l)=>['Leave', emp(l.employeeId), `${l.startDate} to ${l.endDate}`, `${l.type}/${l.status}`, '', l.reason]),
+            ...monthPayroll.map((p)=>['Payroll', emp(p.employeeId), p.period, p.status, p.netSalary, p.payrollNumber]),
+            ...monthPayments.map((p)=>['Salary Payment', emp(p.employeeId), p.date, p.isAdvance?'advance':'salary', p.amount, p.reference||'']),
+            ...monthExpenses.map((e)=>['Expense', '', e.date, e.category, e.amount, e.description]),
+          ]} /><Button variant="outline" onClick={()=>window.print()}><PrinterIcon className="size-4" />Print / Save PDF</Button></div>} />
       <div className="flex flex-wrap items-end gap-3 print:hidden">
         <label className="flex flex-col gap-1 text-sm"><span className="text-muted-foreground">Period</span><Input type="month" value={period} onChange={(e)=>setPeriod(e.target.value)} className="w-44" /></label>
         <NativeSelect className="sm:w-56" value={employeeId} onChange={(e)=>setEmployeeId(e.target.value)} aria-label="Employee filter"><option value="">All employees</option>{staff.map((s)=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect>

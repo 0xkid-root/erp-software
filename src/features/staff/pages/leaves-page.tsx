@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { CheckIcon, PlusIcon, XIcon } from 'lucide-react'
 
-import { InlineAlert, ListToolbar, StatCard, StatusBadge } from '@/common/components/data'
+import { ExportCsvButton, InlineAlert, ListToolbar, StatCard, StatusBadge } from '@/common/components/data'
 import { PageContainer, PageHeader } from '@/common/components/layouts'
 import { DataTable, type DataTableColumn } from '@/common/components/tables'
 import { Button } from '@/common/components/ui/button'
@@ -25,6 +25,7 @@ export function LeavesPage() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [form, setForm] = useState({ employeeId: '', type: 'casual' as LeaveType, startDate: todayISO(), endDate: todayISO(), reason: '' })
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const activeStaff = staff.filter((s) => s.status === 'active')
   const rows = useMemo(() => leaves
@@ -42,10 +43,12 @@ export function LeavesPage() {
   async function submit() {
     setError(null)
     try {
-      await hrService.applyLeave(form)
+      if (editingId) await hrService.updateLeave(editingId, form)
+      else await hrService.applyLeave(form)
       setOpen(false)
+      setEditingId(null)
       setForm({ employeeId: '', type: 'casual', startDate: todayISO(), endDate: todayISO(), reason: '' })
-    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to apply leave.') }
+    } catch (e) { setError(e instanceof Error ? e.message : 'Unable to save leave request.') }
   }
 
   async function decide(id: string, next: 'approved'|'rejected') {
@@ -62,9 +65,10 @@ export function LeavesPage() {
     { id:'reason', label:'Reason', header:'Reason', cell:(r)=> <span className="text-muted-foreground">{r.reason}</span> },
     { id:'status', label:'Status', header:'Status', cell:(r)=> <StatusBadge tone={r.status==='approved'?'success':r.status==='rejected'?'danger':'warning'}>{LEAVE_STATUS_LABELS[r.status]}</StatusBadge> },
     { id:'actions', label:'Actions', header:'Actions', cell:(r)=> r.status==='pending' ? (
-      <div className="flex gap-1">
+      <div className="flex flex-wrap gap-1">
         <Button size="sm" disabled={busy===r.id} onClick={()=>void decide(r.id,'approved')}><CheckIcon className="size-4" />Approve</Button>
         <Button size="sm" variant="outline" disabled={busy===r.id} onClick={()=>void decide(r.id,'rejected')}><XIcon className="size-4" />Reject</Button>
+        <Button size="sm" variant="ghost" disabled={busy===r.id} onClick={()=>{ setError(null); setEditingId(r.id); setForm({ employeeId:r.employeeId, type:r.type, startDate:r.startDate, endDate:r.endDate, reason:r.reason }); setOpen(true) }}>Edit</Button>
       </div>
     ) : <span className="text-xs text-muted-foreground">{r.decisionNote || '-'}</span> },
   ]
@@ -79,7 +83,7 @@ export function LeavesPage() {
 
   return (
     <PageContainer>
-      <PageHeader title="Leave Management" description="Leave requests, approvals and balances. Absent days are not auto-marked as unpaid leave." actions={<Button onClick={()=>setOpen(true)}><PlusIcon className="size-4" />Apply leave</Button>} />
+      <PageHeader title="Leave Management" description="Leave requests, approvals and balances. Absent days are not auto-marked as unpaid leave." actions={<div className="flex flex-wrap gap-2"><ExportCsvButton filename="leave-report.csv" headers={['Employee','Type','Start Date','End Date','Reason','Status','Decision Note']} rows={rows.map((r)=>[r.employeeName,LEAVE_TYPE_LABELS[r.type],r.startDate,r.endDate,r.reason,LEAVE_STATUS_LABELS[r.status],r.decisionNote||''])} /><Button onClick={()=>{ setError(null); setEditingId(null); setForm({ employeeId:'', type:'casual', startDate:todayISO(), endDate:todayISO(), reason:'' }); setOpen(true) }}><PlusIcon className="size-4" />Apply leave</Button></div>} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Pending requests" value={String(stats.pending)} tone="warning" />
         <StatCard label="Approved" value={String(stats.approved)} tone="success" />
@@ -102,7 +106,8 @@ export function LeavesPage() {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg">
-          <DialogHeader><DialogTitle>Apply for leave</DialogTitle><DialogDescription>Create a leave request for an employee.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>{editingId ? 'Edit leave request' : 'Apply for leave'}</DialogTitle><DialogDescription>{editingId ? 'Update a pending leave request.' : 'Create a leave request for an employee.'}</DialogDescription></DialogHeader>
+          {error ? <InlineAlert tone="error">{error}</InlineAlert> : null}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1 text-sm sm:col-span-2"><span>Employee</span>
               <NativeSelect value={form.employeeId} onChange={(e)=>setForm({...form, employeeId:e.target.value})}><option value="">Select employee</option>{activeStaff.map((s)=><option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect>
@@ -114,7 +119,7 @@ export function LeavesPage() {
             <label className="flex flex-col gap-1 text-sm"><span>Start date</span><Input type="date" value={form.startDate} onChange={(e)=>setForm({...form, startDate:e.target.value})} /></label>
             <label className="flex flex-col gap-1 text-sm"><span>End date</span><Input type="date" value={form.endDate} onChange={(e)=>setForm({...form, endDate:e.target.value})} /></label>
           </div>
-          <DialogFooter><Button variant="outline" onClick={()=>setOpen(false)}>Cancel</Button><Button onClick={()=>void submit()}>Submit request</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={()=>{ setOpen(false); setEditingId(null) }}>Cancel</Button><Button onClick={()=>void submit()}>{editingId ? 'Save changes' : 'Submit request'}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </PageContainer>

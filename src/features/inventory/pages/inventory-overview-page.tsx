@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 
 import {
+  ExportCsvButton,
   ListToolbar,
   StatCard,
   StatusBadge,
@@ -191,7 +192,7 @@ export function InventoryOverviewPage() {
             {row.product.name}
           </Link>
           <span className="text-xs text-muted-foreground">
-            {row.product.sku} · {row.product.brand}
+            {row.product.sku} Â· {row.product.brand}
           </span>
         </div>
       ),
@@ -216,17 +217,17 @@ export function InventoryOverviewPage() {
     {
       id: 'attributes',
       label: 'Shade / caliber / batch',
-      header: 'Shade · Caliber · Batch',
+      header: 'Shade Â· Caliber Â· Batch',
       cell: (row) => {
         if (view !== 'lot' || row.product.productType !== 'tile') {
-          return <span className="text-muted-foreground">—</span>
+          return <span className="text-muted-foreground">â€”</span>
         }
         return (
           <div className="flex flex-col text-xs">
             <span className="font-medium text-foreground">
-              Shade {row.shadeCode ?? '—'} · Caliber {row.caliberCode ?? '—'}
+              Shade {row.shadeCode ?? 'â€”'} Â· Caliber {row.caliberCode ?? 'â€”'}
             </span>
-            <span className="text-muted-foreground">Batch {row.batchNumber ?? '—'}</span>
+            <span className="text-muted-foreground">Batch {row.batchNumber ?? 'â€”'}</span>
           </div>
         )
       },
@@ -244,7 +245,7 @@ export function InventoryOverviewPage() {
               const breakdown = getTileStockBreakdown(row.product, row.quantity)
               return breakdown ? (
                 <span className="text-xs text-muted-foreground">
-                  {formatNumber(breakdown.totalPieces)} PCS · {formatNumber(breakdown.sqft)} SQFT
+                  {formatNumber(breakdown.totalPieces)} PCS Â· {formatNumber(breakdown.sqft)} SQFT
                 </span>
               ) : null
             })()
@@ -296,6 +297,7 @@ export function InventoryOverviewPage() {
         description="Stock on hand by product and by warehouse lot. Tile shade, caliber and batch are never merged into one balance."
         actions={
           <>
+            <ExportCsvButton filename={view === 'lot' ? 'stock-by-lot.csv' : 'stock-summary.csv'} headers={view === 'lot' ? ['Product','SKU','Type','Warehouse','Shade','Caliber','Batch','Quantity','Unit','Stock Status','Stock Value'] : ['Product','SKU','Type','Total Quantity','Unit','Stock Status','Stock Value','Lots']} rows={(view === 'lot' ? lotRows : productRows).map((r)=> view === 'lot' ? [r.product.name,r.product.sku,r.product.productType,r.warehouseName,r.shadeCode||'',r.caliberCode||'',r.batchNumber||'',r.quantity,PRODUCT_UNIT_LABELS[r.product.unit],STOCK_LABELS[r.status],r.stockValue] : [r.product.name,r.product.sku,r.product.productType,r.quantity,PRODUCT_UNIT_LABELS[r.product.unit],STOCK_LABELS[r.status],r.stockValue,r.warehouseName])} />
             <Link href="/inventory/adjustments" className={cn(buttonVariants({ variant: 'outline' }))}>
               <ClipboardListIcon aria-hidden="true" />
               Stock adjustments
@@ -312,7 +314,7 @@ export function InventoryOverviewPage() {
         <StatCard label="Products tracked" value={formatNumber(stats.products)} icon={<BoxesIcon />} tone="primary" />
         <StatCard label="Stock lots" value={formatNumber(stats.lots)} hint={`${formatNumber(stats.tileLots)} tile lots by shade & caliber`} icon={<WarehouseIcon />} tone="default" />
         <StatCard label="Low / out of stock" value={formatNumber(stats.low)} hint="At or below product reorder level" icon={<AlertTriangleIcon />} tone="warning" />
-        <StatCard label="Stock value at cost" value={formatCurrency(stats.stockValue, { fractionDigits: 0 })} hint="Purchase price × stock on hand" icon={<ArrowLeftRightIcon />} tone="primary" />
+        <StatCard label="Stock value at cost" value={formatCurrency(stats.stockValue, { fractionDigits: 0 })} hint="Purchase price Ã— stock on hand" icon={<ArrowLeftRightIcon />} tone="primary" />
       </div>
 
       <div className="flex flex-col gap-4">
@@ -352,7 +354,7 @@ export function InventoryOverviewPage() {
           searchValue={list.query}
           onSearchChange={list.setQuery}
           searchLabel="Search inventory"
-          searchPlaceholder="Search product, SKU, shade, caliber or batch…"
+          searchPlaceholder="Search product, SKU, shade, caliber or batchâ€¦"
           showReset={list.hasActiveFilters}
           onReset={list.resetFilters}
           filters={

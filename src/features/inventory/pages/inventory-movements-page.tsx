@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useMemo } from 'react'
 import Link from 'next/link'
@@ -180,7 +180,7 @@ export function InventoryMovementsPage() {
               : 'font-medium text-foreground'
           }
         >
-          {INBOUND_TYPES.includes(row.type) ? '+' : '−'}
+          {INBOUND_TYPES.includes(row.type) ? '+' : 'âˆ’'}
           {formatNumber(row.quantity)} {row.unitLabel}
         </span>
       ),
@@ -188,20 +188,20 @@ export function InventoryMovementsPage() {
     {
       id: 'lot',
       label: 'Shade / caliber / batch',
-      header: 'Shade · Caliber · Batch',
+      header: 'Shade Â· Caliber Â· Batch',
       cell: (row) =>
         row.shadeCode || row.caliberCode || row.batchNumber ? (
           <div className="flex flex-col text-xs">
             <span>
-              {row.shadeCode ? `Shade ${row.shadeCode}` : '—'}
-              {row.caliberCode ? ` · Caliber ${row.caliberCode}` : ''}
+              {row.shadeCode ? `Shade ${row.shadeCode}` : 'â€”'}
+              {row.caliberCode ? ` Â· Caliber ${row.caliberCode}` : ''}
             </span>
             <span className="text-muted-foreground">
               {row.batchNumber ? `Batch ${row.batchNumber}` : 'No batch'}
             </span>
           </div>
         ) : (
-          <span className="text-muted-foreground">—</span>
+          <span className="text-muted-foreground">â€”</span>
         ),
     },
     {
@@ -255,7 +255,7 @@ export function InventoryMovementsPage() {
           searchValue={list.query}
           onSearchChange={list.setQuery}
           searchLabel="Search stock movements"
-          searchPlaceholder="Search product, reference, batch or note…"
+          searchPlaceholder="Search product, reference, batch or noteâ€¦"
           showReset={list.hasActiveFilters}
           onReset={list.resetFilters}
           filters={
