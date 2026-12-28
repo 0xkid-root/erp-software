@@ -38,6 +38,7 @@ export function ActionMenu({ label = 'Open row actions', actions }: ActionMenuPr
             variant="ghost"
             size="icon-sm"
             aria-label={label}
+            onClick={(e) => e.stopPropagation()}
           />
         }
       >
@@ -52,7 +53,10 @@ export function ActionMenu({ label = 'Open row actions', actions }: ActionMenuPr
               <DropdownMenuItem
                 variant={action.variant}
                 disabled={action.disabled}
-                onClick={action.onSelect}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  action.onSelect()
+                }}
               >
                 {Icon ? <Icon aria-hidden="true" /> : null}
                 {action.label}
